@@ -11,6 +11,7 @@ import tabOptions from '../tabOptions.json'
 import { CippPolicyImportDrawer } from '../../../../components/CippComponents/CippPolicyImportDrawer.jsx'
 import { PermissionButton } from '../../../../utils/permissions'
 import { CippFormTemplateTenantSelector } from '../../../../components/CippComponents/CippFormTemplateTenantSelector.jsx'
+import { CippStandardsBaselineAlert } from '../../../../components/CippStandards/CippStandardsBaselineAlert.jsx'
 
 const Page = () => {
   const oldStandards = ApiGetCall({ url: '/api/ListStandards', queryKey: 'ListStandards-legacy' })
@@ -175,8 +176,27 @@ const Page = () => {
       data: {},
     })
   }
+  const filterList = [
+    {
+      filterName: 'Synced from repository',
+      value: [{ id: 'isSynced', value: 'Yes' }],
+      type: 'column',
+    },
+    {
+      filterName: 'Local changes not pushed',
+      value: [{ id: 'hasLocalChanges', value: 'Yes' }],
+      type: 'column',
+    },
+    {
+      filterName: 'Not synced',
+      value: [{ id: 'isSynced', value: 'No' }],
+      type: 'column',
+    },
+  ]
+
   const tableFilter = (
     <div>
+      <CippStandardsBaselineAlert />
       {oldStandards.isSuccess && oldStandards.data.length !== 0 && (
         <Grid container spacing={2}>
           <Grid container spacing={2}>
@@ -237,8 +257,10 @@ const Page = () => {
       }
       actions={actions}
       tableFilter={tableFilter}
+      filters={filterList}
       simpleColumns={[
         'templateName',
+        'source',
         'type',
         'tenantFilter',
         'excludedTenants',
@@ -253,7 +275,7 @@ const Page = () => {
 }
 
 Page.getLayout = (page) => (
-  <DashboardLayout>
+  <DashboardLayout usesTenant={false}>
     <TabbedLayout tabOptions={tabOptions}>{page}</TabbedLayout>
   </DashboardLayout>
 )

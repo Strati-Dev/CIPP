@@ -24,7 +24,7 @@ const globalAdminPhrase = (rowOrRows) => {
   return isGlobalAdmin(rowOrRows) ? principalLabel(rowOrRows) : null
 }
 
-const justificationField = {
+export const justificationField = {
   type: 'textField',
   name: 'Justification',
   label: 'Justification (recorded on the PIM request and in the logbook)',
@@ -47,7 +47,7 @@ const eligibilityDurationField = {
   validators: { required: 'Select how long the eligibility lasts' },
 }
 
-const activeDurationField = {
+export const activeDurationField = {
   type: 'autoComplete',
   name: 'Duration',
   label: 'Active for',
@@ -66,7 +66,7 @@ const activeDurationField = {
   validators: { required: 'Select how long the assignment stays active' },
 }
 
-const customEndField = {
+export const customEndField = {
   type: 'datePicker',
   name: 'EndDateTime',
   label: 'Active until',
@@ -187,6 +187,8 @@ export const useCippRoleAssignmentActions = ({
       confirmPhrase: globalAdminPhrase,
       relatedQueryKeys,
       condition: (row) => canWriteRole && row?.PIMCapable && isDirect(row),
+      // Exactly one of the two removal actions is shown per row; condition stays for bulk.
+      hideCondition: (row) => row?.PIMCapable === false,
     },
     {
       // Tenants without Entra ID P2 have no PIM API; removal goes through the directoryRoles
@@ -219,6 +221,7 @@ export const useCippRoleAssignmentActions = ({
       relatedQueryKeys: [...relatedQueryKeys, 'ListRoles*'],
       condition: (row) =>
         canWriteRole && row?.PIMCapable === false && isDirect(row),
+      hideCondition: (row) => row?.PIMCapable !== false,
     },
   ]
 }
